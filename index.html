@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예금·적금 이자 계산기 · 세후 이자와 만기 수령액 (단리·월복리, 2027 상호금융 과세)</title>
+<meta name="description" content="예금·적금 금액, 금리, 기간만 넣으면 세전 이자, 이자소득세 15.4%, 세후 만기 수령액을 바로 계산합니다. 단리·월복리, 비과세·상호금융 저율과세를 비교해 보세요.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/savings-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="예금·적금 이자 계산기 — 세후 이자, 만기 수령액">
+<meta property="og:description" content="월 납입액·금리·기간으로 세후 만기 금액을 바로 계산합니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/savings-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>예금·적금 이자 계산기</h1>
+<p class="sub">금액, 연 금리, 기간을 넣으면 세금을 뗀 실제 이자와 만기에 받는 돈을 계산합니다. 단리·월복리, 일반과세·비과세·상호금융 저율과세를 바꿔 가며 비교할 수 있습니다.</p>
+
+<section class="card" aria-label="이자 계산">
+  <div class="row">
+    <div><label for="kind">상품</label><select id="kind"><option value="saving">적금 (매달 납입)</option><option value="deposit">예금 (한 번에 예치)</option></select></div>
+    <div><label for="comp">이자 방식</label><select id="comp"><option value="simple">단리</option><option value="monthly">월복리</option></select></div>
+  </div>
+  <label for="amount" id="amountLabel">월 납입액 (원)</label><input id="amount" type="number" inputmode="numeric" min="0" step="10000" value="500000">
+  <div class="row">
+    <div><label for="rate">연 금리 (%)</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.05" value="3.5"></div>
+    <div><label for="months">기간 (개월)</label><input id="months" type="number" inputmode="numeric" min="1" max="600" step="1" value="12"></div>
+  </div>
+  <label for="tax">과세 방식</label>
+  <select id="tax">
+    <option value="normal">일반과세 15.4% (소득세 14% + 지방소득세 1.4%)</option>
+    <option value="free">비과세 0% (비과세종합저축·ISA 등)</option>
+    <option value="coop">상호금융 예탁금 1.4% (농협·수협·신협·새마을금고 등, 3천만원 한도)</option>
+    <option value="9.9">상호금융 2027년 가입·총급여 7천만원 초과 9.9% (9% + 지방소득세, 가정)</option>
+  </select>
+  <table id="out"></table>
+</section>
+
+<a class="next" href="/salary-calc/">매달 얼마나 저축할 수 있을까 → 연봉 실수령액 계산기 (2027 요율)</a>
+
+<article>
+<h2>적금 이자가 생각보다 적은 이유</h2>
+<p>연 3.5% 적금에 매달 50만원씩 1년 넣으면 원금 600만원의 3.5%인 21만원이 이자로 붙을 것 같지만, 실제 세전 이자는 113,750원입니다. 적금은 첫 달에 넣은 돈만 12개월 동안 이자가 붙고, 마지막 달에 넣은 돈은 1개월치 이자만 붙기 때문입니다. 넣은 돈이 은행에 머문 개월 수를 모두 더하면 1+2+…+12 = 78개월분, 즉 n(n+1)÷2입니다. 그래서 정기적금 단리 이자는 <b>월 납입액 × 연 금리 ÷ 12 × n(n+1)÷2</b>로 계산합니다. 같은 금리라면 적금 이자는 같은 총액을 처음부터 예금에 넣었을 때의 절반을 조금 넘는 수준입니다.</p>
+<p>예금은 원금 전체가 처음부터 끝까지 맡겨져 있으므로 단리 이자는 <b>원금 × 연 금리 × 개월 ÷ 12</b>입니다. 월복리 상품은 매달 붙은 이자에 다시 이자가 붙어 조금 더 많지만, 1년짜리 3%대 금리에서는 차이가 원금 1,000만원당 4천원 정도입니다. 금리 비교가 복리 여부보다 훨씬 중요합니다.</p>
+
+<h2>이자에 붙는 세금</h2>
+<p>일반 예금·적금의 이자에는 소득세 14%(소득세법 제129조)와 그 10%인 지방소득세 1.4%를 더해 15.4%가 원천징수됩니다. 은행은 세금을 각각 10원 미만 버리고 떼기 때문에 계산기도 같은 방식으로 맞췄습니다. 비과세종합저축(만 65세 이상·장애인 등, 5천만원 한도)이나 ISA 비과세 한도 안의 이자는 세금이 없습니다.</p>
+<p>농협·수협·신협·새마을금고·산림조합의 조합원·준조합원 예탁금은 1인 3천만원까지 이자소득세가 면제되고 농어촌특별세 1.4%만 냅니다. 다만 2025년 세법 개정(2025년 12월 국회 통과)으로 <b>총급여 7천만원(종합소득 6천만원)을 넘는 사람</b>은 2026년 가입분부터 5%, <b>2027년 1월 1일 이후 가입분부터 9%</b> 분리과세로 바뀌었습니다. 농어업인 조합원 등 총급여 7천만원 이하 가입자는 2028년 가입분까지 비과세가 이어지고 2029년 5%, 2030년 9%로 오릅니다. 2027년에 새로 가입할 계획이라면 과세 방식을 바꿔 가며 일반 은행 상품과 세후 금액을 비교해 보세요. 9% 분리과세에 지방소득세가 붙어 9.9%가 되는지는 시행 세부를 따라 달라질 수 있어 (가정)으로 표시했습니다.</p>
+
+<h2>계산 예시</h2>
+<ul>
+  <li><b>적금 월 50만원·12개월·연 3.5% 단리, 일반과세</b>: 원금 6,000,000원, 세전 이자 113,750원, 세금 17,510원(소득세 15,920 + 지방 1,590), 만기 수령액 6,096,240원.</li>
+  <li><b>적금 월 10만원·12개월·연 3% 단리</b>: 세전 이자 19,500원, 세금 3,000원, 세후 이자 16,500원. 같은 조건 월복리라면 세전 19,679원입니다.</li>
+  <li><b>예금 1,000만원·12개월·연 3% 단리</b>: 세전 이자 300,000원, 세금 46,200원, 만기 10,253,800원. 상호금융 저율과세(1.4%)면 세금 4,200원으로 42,000원을 아낍니다.</li>
+  <li><b>예금 5,000만원·12개월·연 3% 단리</b>: 세전 이자 1,500,000원, 세금 231,000원, 세후 1,269,000원.</li>
+</ul>
+
+<h2>자주 묻는 질문</h2>
+<h3>금리 3.5%면 1년 뒤 3.5%를 다 받나요?</h3>
+<p>예금은 세전 기준으로 거의 그렇습니다. 적금은 매달 나눠 넣기 때문에 실제 수익률이 표시 금리의 절반 남짓(12개월이면 13/24)입니다. 세금 15.4%까지 빼면 연 3.5% 적금의 실질 수익은 원금 대비 약 1.6%입니다.</p>
+<h3>자유적금도 같은 공식인가요?</h3>
+<p>매달 같은 금액을 같은 날 넣는다면 같습니다. 입금일과 금액이 들쭉날쭉하면 각 입금액 × 금리 × 남은 일수 ÷ 365로 따로 계산해야 합니다.</p>
+<h3>중도 해지하면요?</h3>
+<p>대부분 약정 금리 대신 낮은 중도해지 금리가 적용됩니다. 상품설명서의 중도해지 이율을 연 금리 칸에 넣고 실제 보유 개월 수로 계산해 보세요.</p>
+<h3>이자도 건강보험료나 종합소득세에 영향을 주나요?</h3>
+<p>부부가 아닌 한 사람 기준으로 연간 이자·배당 합계가 2천만원을 넘으면 넘는 부분이 금융소득종합과세 대상이 되고, 피부양자 자격이나 지역 건강보험료에도 반영될 수 있습니다. 보통 수준의 예적금은 해당하지 않습니다.</p>
+
+<div class="src">
+  <b>적용 기준</b>: 소득세법 제129조(이자소득 원천징수 14%), 지방세법(지방소득세 = 소득세의 10%), 조세특례제한법 제89조의3(상호금융 예탁금, 2025 세법개정 반영), 국고금 관리법 제47조(10원 미만 버림)<br>
+  <b>출처</b>: <a href="https://www.law.go.kr/법령/소득세법/제129조" rel="nofollow">국가법령정보센터 소득세법 제129조</a> · <a href="https://www.law.go.kr/법령/조세특례제한법/제89조의3" rel="nofollow">조세특례제한법 제89조의3</a> · <a href="https://www.taxtimes.co.kr/news/article.html?no=272631" rel="nofollow">세정일보: 기재위 통과 2025 세법개정안 수정 내용</a><br>
+  <b>최종 확인일</b>: 2026-12-06 (세법은 매년 개정되므로 매년 12월에 다시 확인합니다)
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/severance-calc/">퇴직금 계산기 — 받은 퇴직금, 예금에 넣으면 얼마?</a>
+<a class="next" href="/alba-calc/">알바 주휴수당·월급 계산기 (2027 최저시급)</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<footer>
+  이 계산기는 참고용입니다. 실제 이자는 금융기관의 일수 계산 방식(월 단위·일 단위), 우대금리 조건, 중도해지 여부에 따라 다를 수 있습니다. 가입 전 상품설명서를 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/savings-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="savings.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+function render() {
+  var kind = $('kind').value;
+  $('amountLabel').textContent = kind === 'saving' ? '월 납입액 (원)' : '예치 원금 (원)';
+  var r = calcSavings(kind, Math.max(0, +$('amount').value || 0), Math.max(0, +$('rate').value || 0), Math.min(600, Math.max(1, Math.floor(+$('months').value || 1))), $('comp').value, $('tax').value);
+  var rows = [['원금 합계', won(r.principal)], ['세전 이자', won(r.gross)], ['세금', '− ' + won(r.tax)], ['세후 이자', won(r.net)], ['만기 수령액', won(r.total), 1]];
+  if (r.principal > 0) rows.push(['원금 대비 세후 수익률', (r.net / r.principal * 100).toFixed(2) + '%']);
+  $('out').innerHTML = rows.map(function (x) { return '<tr' + (x[2] ? ' class="big"' : '') + '><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('');
+}
+['kind', 'comp', 'amount', 'rate', 'months', 'tax'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
